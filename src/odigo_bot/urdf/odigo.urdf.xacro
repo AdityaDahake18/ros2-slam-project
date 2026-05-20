@@ -1,0 +1,333 @@
+<?xml version="1.0"?>
+
+<robot name="odigo" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ================= PROPERTIES ================= -->
+  
+
+  <!-- ================= MATERIALS ================= -->
+  <material name="olive">
+    <color rgba="0.831 0.686 0.216 1.0"/>
+  </material>
+
+  <material name="peach">
+    <color rgba="0.855 0.647 0.125 1.0"/>
+  </material>
+
+  <material name="blue">
+    <color rgba="0.2 0.3 0.8 1"/>
+  </material>
+
+  <material name="black">
+    <color rgba="0 0 0 0.7"/>
+  </material>
+
+  <!-- ================= MACROS ================= -->
+
+  <!-- Wheel macro -->
+  <xacro:macro name="drive_wheel" params="name y_pos">
+    <link name="${name}">
+      <inertial>
+        <mass value="1"/>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <inertia ixx="0.0014333" ixy="0.0" ixz="0.0"
+                 iyy="0.0014333" iyz="0.0" izz="0.00245"/>
+      </inertial>
+
+      <visual>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder length="0.05" radius="0.07"/>
+        </geometry>
+        <material name="black"/>
+      </visual>
+
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder length="0.05" radius="0.07"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="base_to_${name}_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${name}"/>
+      <origin xyz="0 ${y_pos} 0.07"/>
+      <axis xyz="0 1 0"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- Support side pole -->
+  <xacro:macro name="side_pole" params="name y_pos">
+    <link name="${name}">
+      <inertial>
+        <mass value="1"/>
+        <origin xyz="0 0 0.29"/>
+        <inertia ixx="0.08343" ixy="0.0" ixz="0.0"
+                 iyy="0.08343" iyz="0.0" izz="0.0002"/>
+      </inertial>
+
+      <visual>
+        <origin xyz="0 0 0.29"/>
+        <geometry>
+          <cylinder length="1" radius="0.02"/>
+        </geometry>
+        <material name="peach"/>
+      </visual>
+
+      <collision>
+        <origin xyz="0 0 0.29"/>
+        <geometry>
+          <cylinder length="1" radius="0.02"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="base_to_${name}_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${name}"/>
+      <origin xyz="0 ${y_pos} 0.65"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- Sphere wheel -->
+  <xacro:macro name="sphere_wheel" params="name x_pos">
+    <link name="${name}">
+      <inertial>
+        <mass value="1"/>
+        <origin xyz="0 0 0"/>
+        <inertia ixx="0.0032667" ixy="0.0" ixz="0.0"
+                 iyy="0.0032667" iyz="0.0" izz="0.0032667"/>
+      </inertial>
+
+      <visual>
+        <origin xyz="0 0 0"/>
+        <geometry>
+          <sphere radius="0.07"/>
+        </geometry>
+        <material name="black"/>
+      </visual>
+
+      <collision>
+        <origin xyz="0 0 0"/>
+        <geometry>
+          <sphere radius="0.07"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="base_to_${name}_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${name}"/>
+      <origin xyz="${x_pos} 0 0.07"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- ================= BASE ================= -->
+
+  <link name="base_link">
+    <inertial>
+      <mass value="4"/>
+      <origin xyz="0 0 0.29"/>
+      <inertia ixx="0.19" ixy="0.0" ixz="0.0"
+               iyy="0.19" iyz="0.0" izz="0.32"/>
+    </inertial>
+
+    <visual>
+      <origin xyz="0 0 0.29"/>
+      <geometry>
+        <cylinder length="0.3" radius="0.4"/>
+      </geometry>
+      <material name="peach"/>
+    </visual>
+
+    <collision>
+      <origin xyz="0 0 0.29"/>
+      <geometry>
+        <cylinder length="0.3" radius="0.4"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- ================= REUSE ================= -->
+
+  <xacro:side_pole name="left_side" y_pos="-0.37"/>
+  <xacro:side_pole name="right_side" y_pos="0.37"/>
+
+  <xacro:drive_wheel name="left_wheel_side" y_pos="-0.37"/>
+  <xacro:drive_wheel name="right_wheel_side" y_pos="0.37"/>
+
+  <xacro:sphere_wheel name="front_wheel_side" x_pos="0.32"/>
+  <xacro:sphere_wheel name="rear_wheel_side" x_pos="-0.32"/>
+
+  <!-- ================= MAIN DISPLAY ================= -->
+
+  <link name="main_display">
+    <visual>
+      <origin xyz="0 0 0.29"/>
+      <geometry>
+        <box size="0.04 0.7 1"/>
+      </geometry>
+      <material name="olive"/>
+    </visual>
+  </link>
+
+  <joint name="base_to_main_display_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="main_display"/>
+    <origin xyz="0 0 0.65"/>
+  </joint>
+
+  <!-- ================= FACE ================= -->
+
+  <link name="face">
+    <visual>
+      <origin xyz="0 0 0.29"/>
+      <geometry>
+        <sphere radius="0.2"/>
+      </geometry>
+      <material name="blue"/>
+    </visual>
+  </link>
+
+  <joint name="base_to_face_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="face"/>
+    <origin xyz="0 0 1.35"/>
+  </joint>
+
+  <!-- ================= LIDAR ================= -->
+
+  <link name="lidar_link">
+    <visual>
+      <origin xyz="0 0 0.2"/>
+      <geometry>
+        <box size="0.1 0.1 0.1"/>
+      </geometry>
+      <material name="black"/>
+    </visual>
+  </link>
+
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="0 0 0.2"/>
+  </joint>
+
+  <!-- ================= CAMERA ================= -->
+
+  <link name="camera_link">
+    <visual>
+      <origin xyz="0.43 0 0.32"/>
+      <geometry>
+        <box size="0.1 0.1 0.1"/>
+      </geometry>
+      <material name="black"/>
+    </visual>
+  </link>
+
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+    <origin xyz="0.01 0 -0.01"/>
+  </joint>
+
+    <!-- ================= GAZEBO PLUGINS ================= -->
+
+  <!-- Diff Drive -->
+  <gazebo>
+    <plugin filename="libignition-gazebo-diff-drive-system.so"
+            name="ignition::gazebo::systems::DiffDrive">
+
+      <left_joint>base_to_left_wheel_side_joint</left_joint>
+      <right_joint>base_to_right_wheel_side_joint</right_joint>
+
+      <wheel_separation>0.74</wheel_separation>
+      <wheel_radius>0.07</wheel_radius>
+
+      <topic>/cmd_vel</topic>
+      <odom_topic>/odom</odom_topic>
+      <tf_topic>/tf</tf_topic>
+
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_link</child_frame_id>
+
+    </plugin>
+  </gazebo>
+
+
+  <!-- Joint State Publisher -->
+  <gazebo>
+    <plugin filename="libignition-gazebo-joint-state-publisher-system.so"
+            name="ignition::gazebo::systems::JointStatePublisher">
+
+      <topic>/joint_states</topic>
+
+      <joint_name>base_to_left_wheel_side_joint</joint_name>
+      <joint_name>base_to_right_wheel_side_joint</joint_name>
+
+    </plugin>
+  </gazebo>
+
+
+  <!-- Sensors -->
+  <gazebo>
+    <plugin filename="ignition-gazebo-sensors-system"
+            name="ignition::gazebo::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+  </gazebo>
+
+
+  <!-- Lidar -->
+  <gazebo reference="lidar_link">
+    <sensor name="lidar" type="gpu_lidar">
+      <topic>/scan</topic>
+      <update_rate>10</update_rate>
+      <gz_frame_id>lidar_link</gz_frame_id>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>720</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14</min_angle>
+            <max_angle>3.14</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.08</min>
+          <max>10.0</max>
+          <resolution>0.01</resolution>
+        </range>
+      </ray>
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+    </sensor>
+  </gazebo>
+ 
+
+
+  <!-- Camera -->
+  <gazebo reference="camera_link">
+    <sensor name="camera_sensor" type="camera">
+      <update_rate>30</update_rate>
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+      <topic>/camera/image</topic>
+      <camera>
+        <horizontal_fov>1.396</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.1</near>
+          <far>100</far>
+        </clip>
+      </camera>
+    </sensor>
+  </gazebo>
+
+</robot>
